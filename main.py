@@ -27,11 +27,62 @@ MESSAGE = 'gallery/images/message.png'
 BASE = 'gallery/images/base.png'
 
 # Functions
+def getRandomPipe():
+    """
+    Generate positions of 2 pipes blitting on the screen
+    """
+
+    pipeHeight = GAME_SPRITES['pipe'][0].get_height()
+    offset = SCREENHEIGHT/3
+    y2 = offset + random.randrange(0, int(SCREENHEIGHT - GAME_SPRITES['base'].get_height() - 1.2*offset))
+    pipeX = SCREENWIDTH + 10
+    y1 = pipeHeight - y2 + offset
+    return [{'x': pipeX, 'y': -y1}, {'x': pipeX, 'y': y2}]
+
 def welcomeScreen():
-    pass
+    """
+    Shows a welcome screen to the player
+    """
+
+    playerx = int(SCREENWIDTH/5)
+    playery = int((SCREENHEIGHT - GAME_SPRITES['player'].get_height())/2)
+    messagex = int((SCREENHEIGHT - GAME_SPRITES['message'].get_width())/2)-110
+    messagey = int(SCREENHEIGHT*0.13)
+    basex = 0
+    bgcorrectiony = -165
+    while (True):
+        for event in pygame.event.get():
+            if (event.type == QUIT or (event.type == KEYDOWN and event.key == K_ESCAPE)):
+                pygame.quit()
+                sys.exit()
+            elif (event.type == KEYDOWN and (event.key == K_UP or event.key == K_SPACE)):
+                return
+            else:
+                SCREEN.blit(GAME_SPRITES['background'], (0, bgcorrectiony))
+                SCREEN.blit(GAME_SPRITES['player'], (playerx, playery))
+                SCREEN.blit(GAME_SPRITES['base'], (basex,GROUNDY))
+                SCREEN.blit(GAME_SPRITES['message'], (messagex,messagey))
+                pygame.display.update()
+                FPSCLOCK.tick(FPS)
 
 def mainGame():
-    pass
+    score = 0
+    playerx = int(SCREENWIDTH/5)
+    playery = int(SCREENWIDTH/2)
+    basex = 0
+
+    newPipe1 = getRandomPipe()
+    newPipe2 = getRandomPipe()
+
+    upperPipes = [
+        {'x': SCREENWIDTH+200, 'y': newPipe1[0]['y']},
+        {'x': SCREENWIDTH+200+(SCREENWIDTH/2), 'y': newPipe2[1]['y']},
+    ]
+
+    lowerPipes = [
+        {'x': SCREENWIDTH+200, 'y': newPipe1[0]['y']},
+        {'x': SCREENWIDTH+200+(SCREENWIDTH/2), 'y': newPipe2[1]['y']},
+    ]
 
 # Main Function
 if __name__ == "__main__":
@@ -46,7 +97,7 @@ if __name__ == "__main__":
         pygame.image.load(f'gallery/images/{i}.png').convert_alpha() for i in range(0,10)
     )
     GAME_SPRITES['background'] = pygame.image.load(BACKGROUND).convert()
-    GAME_SPRITES['player'] = pygame.image.load(PLAYER).convert_alpha()
+    GAME_SPRITES['player'] = pygame.transform.scale(pygame.image.load(PLAYER).convert_alpha(), (30, 15))
     GAME_SPRITES['message'] = pygame.image.load(MESSAGE).convert_alpha()
     GAME_SPRITES['base'] = pygame.image.load(BASE).convert_alpha()
     GAME_SPRITES['pipe'] = (
