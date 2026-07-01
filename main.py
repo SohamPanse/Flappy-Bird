@@ -84,6 +84,16 @@ def mainGame():
         {'x': SCREENWIDTH+200+(SCREENWIDTH/2), 'y': newPipe2[1]['y']},
     ]
 
+    pipeVelX = -4
+    playerVelY = -9
+    playerMaxVelY = 10
+    playerMinVelY = -8
+    playerAccY = 1
+
+    playerFlapVel = -8
+    playerFlapped = False
+
+
 # Main Function
 if __name__ == "__main__":
 
