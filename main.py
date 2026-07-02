@@ -28,7 +28,22 @@ BASE = 'gallery/images/base.png'
 
 # Functions
 def isCollide(playerX, playerY, upperPipes, lowerPipes):
-    return True
+    if playerY > GROUNDY - 25 or playerY < 0:
+        GAME_SOUNDS['hit'].play()
+        return True
+    
+    for pipe in upperPipes:
+        pipeHeight = GAME_SPRITES['pipe'][0].get_height()
+        if (playerY < pipeHeight + pipe['y'] and abs(playerX - pipe['x']) < GAME_SPRITES['pipe'][0].get_width()):
+            GAME_SOUNDS['hit'].play()
+            return True
+
+    for pipe in lowerPipes:
+        playerHeight = GAME_SPRITES['player'].get_height()
+        if (playerY + playerHeight > pipe['y']) and (abs(playerX - pipe['x']) < GAME_SPRITES['pipe'][0].get_width()):
+            GAME_SOUNDS['hit'].play()
+            return True
+    return False
 
 def getRandomPipe():
     """
@@ -80,11 +95,11 @@ def mainGame():
 
     upperPipes = [
         {'x': SCREENWIDTH+200, 'y': newPipe1[0]['y']},
-        {'x': SCREENWIDTH+200+(SCREENWIDTH/2), 'y': newPipe2[1]['y']},
+        {'x': SCREENWIDTH+200+(SCREENWIDTH/2), 'y': newPipe2[0]['y']},
     ]
 
     lowerPipes = [
-        {'x': SCREENWIDTH+200, 'y': newPipe1[0]['y']},
+        {'x': SCREENWIDTH+200, 'y': newPipe1[1]['y']},
         {'x': SCREENWIDTH+200+(SCREENWIDTH/2), 'y': newPipe2[1]['y']},
     ]
 
@@ -107,8 +122,10 @@ def mainGame():
                     playerVelY = playerFlapVel
                     playerFlapped = True
                     GAME_SOUNDS['wing'].play()
-        if isCollide(playerx, playery, upperPipes, lowerPipes):
-            return
+        crashTest = isCollide(playerx, playery, upperPipes, lowerPipes)
+        if crashTest:
+            welcomeScreen()
+            mainGame()
 
         playerMidPos = playerx + GAME_SPRITES['player'].get_width()/2
         for pipes in upperPipes:
