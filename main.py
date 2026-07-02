@@ -27,6 +27,9 @@ MESSAGE = 'gallery/images/message.png'
 BASE = 'gallery/images/base.png'
 
 # Functions
+def isCollide(playerX, playerY, upperPipes, lowerPipes):
+    return False
+
 def getRandomPipe():
     """
     Generate positions of 2 pipes blitting on the screen
@@ -70,6 +73,7 @@ def mainGame():
     playerx = int(SCREENWIDTH/5)
     playery = int(SCREENWIDTH/2)
     basex = 0
+    bgcorrectiony = -165
 
     newPipe1 = getRandomPipe()
     newPipe2 = getRandomPipe()
@@ -93,6 +97,66 @@ def mainGame():
     playerFlapVel = -8
     playerFlapped = False
 
+    while (True):
+        for event in pygame.event.get():
+            if (event.type == QUIT or (event.type == KEYDOWN and event.key == K_ESCAPE)):
+                pygame.quit()
+                sys.exit()
+            if (event.type == KEYDOWN) and (event.key == K_UP or event.key == K_SPACE):
+                if (playery > 0):
+                    playerVelY = playerFlapVel
+                    playerFlapped = True
+                    GAME_SOUNDS['wing'].play()
+        if isCollide(playerx, playery, upperPipes, lowerPipes):
+            return
+
+        playerMidPos = playerx + GAME_SPRITES['player'].get_width()/2
+        for pipes in upperPipes:
+            pipeMidPos = pipes['x'] + GAME_SPRITES['pipe'][0].get_width()/2
+            if (pipeMidPos <= playerMidPos and playerMidPos < pipeMidPos+4):
+                score+=1
+                print(f"Your score is {score}")
+                GAME_SOUNDS['point'].play()
+        
+        if (playerVelY < playerMaxVelY and not playerFlapped):
+            playerVelY += playerAccY
+        
+        if (playerFlapped):
+            playerFlapped = False
+        playerHeight = GAME_SPRITES['player'].get_height()
+        playery += min(playerVelY, GROUNDY - playery - playerHeight)
+
+        for upperPipe, lowerPipe in zip(upperPipes, lowerPipes):
+            upperPipe['x'] += pipeVelX
+            lowerPipe['x'] += pipeVelX
+
+        if (0 < upperPipes[0]['x'] and upperPipes[0]['x'] < 5):
+            newPipe = getRandomPipe()
+            upperPipes.append(newPipe[0])
+            lowerPipes.append(newPipe[1])
+        
+        if (upperPipes[0]['x'] < -GAME_SPRITES['pipe'][0].get_width()):
+            upperPipes.pop(0)
+            lowerPipes.pop(0)
+
+        SCREEN.blit(GAME_SPRITES['background'], (0, bgcorrectiony))
+        for upperPipe, lowerPipe in zip(upperPipes, lowerPipes):
+            SCREEN.blit(GAME_SPRITES['pipe'][0], (upperPipe['x'], upperPipe['y']))
+            SCREEN.blit(GAME_SPRITES['pipe'][1], (lowerPipe['x'], lowerPipe['y']))
+        
+        SCREEN.blit(GAME_SPRITES['base'], (basex, GROUNDY))
+        SCREEN.blit(GAME_SPRITES['player'], (playerx, playery))
+        myDigits = [int(x) for x in list(str(score))]
+        width = 0
+        for digit in myDigits:
+            width += GAME_SPRITES['numbers'][digit].get_width()
+        Xoffset = (SCREENWIDTH - width)/2
+
+        for digit in myDigits:
+            SCREEN.blit(GAME_SPRITES['numbers'][digit], (Xoffset, SCREENHEIGHT*0.12))
+            Xoffset += GAME_SPRITES['numbers'][digit].get_width()
+        pygame.display.update()
+        FPSCLOCK.tick(FPS) 
 
 # Main Function
 if __name__ == "__main__":
@@ -104,15 +168,16 @@ if __name__ == "__main__":
 
     # Load Images
     GAME_SPRITES['numbers'] = tuple(
-        pygame.image.load(f'gallery/images/{i}.png').convert_alpha() for i in range(0,10)
+        # pygame.transform.scale(pygame.image.load(f'gallery/images/{i}.png').convert_alpha(), (30, 30)) for i in range(0,10)
+        pygame.transform.scale(pygame.image.load(f'gallery/images/{i}.png').convert_alpha(), (30, 30)) if i != 0 else pygame.transform.scale(pygame.image.load(f'gallery/images/{i}.png').convert_alpha(), (20, 30)) for i in range(0,10)
     )
     GAME_SPRITES['background'] = pygame.image.load(BACKGROUND).convert()
     GAME_SPRITES['player'] = pygame.transform.scale(pygame.image.load(PLAYER).convert_alpha(), (30, 15))
     GAME_SPRITES['message'] = pygame.image.load(MESSAGE).convert_alpha()
     GAME_SPRITES['base'] = pygame.image.load(BASE).convert_alpha()
     GAME_SPRITES['pipe'] = (
-        pygame.transform.rotate(pygame.image.load(PIPE).convert_alpha(), 180), 
-        pygame.image.load(PIPE).convert_alpha()
+        pygame.transform.scale(pygame.transform.rotate(pygame.image.load(PIPE).convert_alpha(), 180), (60, 300)),
+        pygame.transform.scale(pygame.image.load(PIPE).convert_alpha(), (60, 300))
     )
 
     # Load Audios
