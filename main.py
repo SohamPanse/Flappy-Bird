@@ -28,7 +28,7 @@ BASE = 'gallery/images/base.png'
 
 # Functions
 def isCollide(playerX, playerY, upperPipes, lowerPipes):
-    return False
+    return True
 
 def getRandomPipe():
     """
